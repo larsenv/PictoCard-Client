@@ -344,6 +344,10 @@ int http_request(const char *method, const char *url, const char *content_type, 
     if (body) n += snprintf(head + n, sizeof head - n, "Content-Type: %s\r\nContent-Length: %u\r\n",
                             content_type ? content_type : "application/json", (unsigned)body_len);
     n += snprintf(head + n, sizeof head - n, "\r\n");
+    if (n < 0 || n >= (int)sizeof head) {
+        fail(res, "The request is too long.", 0);
+        goto done;
+    }
     if (conn_write(&c, head, n) < 0) {
         fail(res, "The connection was lost while sending.", 0);
         goto done;

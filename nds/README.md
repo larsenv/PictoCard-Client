@@ -56,6 +56,10 @@ theme=light
 
 `server` is optional and overrides the default server.
 
+## Updates
+
+When the Wi-Fi is up the app asks GitHub for the newest release (one secure connection to api.github.com, a few seconds) and, if it is newer than the running version, shows a notice with where to get it; tap to carry on. The answer is kept in `fat:/PictoCard/update.txt` so the DS only goes online for it once a day; without a card it asks every launch. No network or no answer just means no notice.
+
 ## Pictures
 
 Choose **Browse the SD card** to pick a `.jpg`, `.png` or `.bmp` (up to 1.5 MB, 400,000 pixels once decoded; progressive JPEG and PNG are held to lower limits). It is scaled down and re-encoded as a JPEG on the DS, which takes a while because the DS has no floating point unit. There is no camera and no Mii on the DS.
@@ -94,6 +98,7 @@ Then build a self-testing ROM aimed at your machine's LAN address and run it in 
 | `-DAUTOTEST` | Scripted run: email, doodle, review, proof of work, verify, done, then the light theme |
 | `-DAUTOTEST -DSCENARIO_B` | Wii letter: Wii Number, friend request, letterhead, a picture from the SD card, both pages, send |
 | `-DAUTOTEST -DSCENARIO_LIVE` | Previews only, for the real server (sends nothing) |
+| `-DAUTOTEST -DAUTOTEST_UPDATE -DSCENARIO_UPDATE -DAPP_VERSION=\\"1.0.0\\"` | The update prompt, against GitHub |
 | `-DPOWBENCH` | Proof-of-work benchmark |
 
 A scripted run saves screenshots to `fat:/shots/*.bmp`, so melonDS needs a DLDI SD image (a FAT32 image with a `PictoCard` folder) enabled.

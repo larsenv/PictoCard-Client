@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <time.h>
 #include <dirent.h>
 #include <sys/stat.h>
 #include <nds.h>
@@ -16,6 +17,7 @@
 #include "input.h"
 #include "kb.h"
 #include "settings.h"
+#include "update.h"
 #include "theme.h"
 #include "util.h"
 #include "version.h"
@@ -903,6 +905,30 @@ static void free_preview(void)
     preview_letters = 0;
 }
 
+/* ── Update prompt ───────────────────────────────────────────────────── */
+
+#define UPDATE_OWNER "larsenv"
+#define UPDATE_REPO "PictoCard-Client"
+
+static void update_check_now(void)
+{
+    char latest[24], text[200];
+    if (update_check(UPDATE_OWNER, UPDATE_REPO, "PictoCard", APP_VERSION, (long)time(NULL), latest, sizeof latest) == 1) {
+        snprintf(text, sizeof text, "Version %s is available (you have %s). Download it from pictocard.net/app.", latest,
+                 APP_VERSION);
+        show_alert(text, 0);
+    }
+}
+
+static void queue_update_check(void)
+{
+#if !defined(AUTOTEST) || defined(AUTOTEST_UPDATE)
+    snprintf(work_text, sizeof work_text, "Checking for updates...");
+    work_fn = update_check_now;
+    work_wait = 2;
+#endif
+}
+
 static void job_done(void)
 {
     int job = api.job;
@@ -916,6 +942,7 @@ static void job_done(void)
             rows_changed();
             if (version_newer(meta.min_client, APP_VERSION))
                 show_alert("A newer PictoCard for DS is available. Download it from pictocard.net/app.", 1);
+            else queue_update_check();
             draft_changed();
         } else rows_changed();
         dirty_all();
@@ -1303,7 +1330,7 @@ static void update(const input_t *in)
 #ifdef AUTOTEST
 /* A scripted run for trying the app in an emulator: it taps and types as a person would, against a server that
  * delivers nothing (tools/mock_server.py). Build with -DAUTOTEST and a DEFAULT_SERVER pointing at it. */
-enum { T_WAIT_SCREEN, T_WAIT, T_WAIT_IDLE, T_WAIT_API, T_SHOT, T_DISMISS, T_PREVIEW, T_TAP, T_KEY, T_TEXT, T_STROKE, T_END };
+enum { T_WAIT_SCREEN, T_WAIT, T_WAIT_IDLE, T_WAIT_API, T_SHOT, T_DISMISS, T_WAIT_ALERT, T_PREVIEW, T_TAP, T_KEY, T_TEXT, T_STROKE, T_END };
 /* the whole canvas (both screens) as a BMP on the card, for looking at what the app drew */
 static void save_shot(const char *name)
 {
@@ -1347,7 +1374,21 @@ typedef struct {
 #define TYPE(text) { T_TEXT, 0, 0, 0, 0, text }
 #define KB_OK_BUTTON { T_TAP, 217, 18 }
 
-#ifdef SCENARIO_LIVE
+#ifdef SCENARIO_UPDATE
+/* the update prompt, with APP_VERSION set below the newest release */
+static const step_t SCRIPT[] = {
+    { T_WAIT, 60 },
+    SHOT("u0_checking"),
+    { T_WAIT_ALERT },
+    { T_WAIT, 20 },
+    SHOT("u1_prompt"),
+    { T_DISMISS },
+    { T_WAIT, 30 },
+    SHOT("u2_form"),
+    { T_WAIT, 600 },
+    { T_END },
+};
+#elif defined(SCENARIO_LIVE)
 /* against the real server, with nothing sent: only previews of an empty card and an empty letter */
 static const step_t SCRIPT[] = {
     { T_WAIT_SCREEN, SCR_FORM },
@@ -1505,6 +1546,7 @@ static void autotest(input_t *in)
     case T_WAIT_API: advance = !api.busy; break;
     case T_SHOT: save_shot(s->s); advance = 1; break;
     case T_PREVIEW: request_preview(); advance = 1; break;
+    case T_WAIT_ALERT: advance = alert_on; break;
     case T_DISMISS:
         if (alert_on) {
             in->tap = in->touch = 1;

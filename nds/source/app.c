@@ -17,7 +17,7 @@
 #include "input.h"
 #include "kb.h"
 #include "settings.h"
-#include "update.h"
+#include <dsupdate.h>
 #include "theme.h"
 #include "util.h"
 #include "version.h"
@@ -913,14 +913,14 @@ static void free_preview(void)
 static void update_check_now(void)
 {
     char latest[24], text[200];
-    if (update_check(UPDATE_OWNER, UPDATE_REPO, "PictoCard", APP_VERSION, (long)time(NULL), latest, sizeof latest) == 1) {
+    if (DSUPDATE_Check(UPDATE_OWNER, UPDATE_REPO, "PictoCard", APP_VERSION, (long)time(NULL), latest, sizeof latest) == 1) {
         snprintf(text, sizeof text, "Version %s is available (you have %s). Download it from pictocard.net/app.", latest,
                  APP_VERSION);
         show_alert(text, 0);
     }
 }
 
-static void queue_update_check(void)
+static void queue_DSUPDATE_Check(void)
 {
 #if !defined(AUTOTEST) || defined(AUTOTEST_UPDATE)
     snprintf(work_text, sizeof work_text, "Checking for updates...");
@@ -942,7 +942,7 @@ static void job_done(void)
             rows_changed();
             if (version_newer(meta.min_client, APP_VERSION))
                 show_alert("A newer PictoCard for DS is available. Download it from pictocard.net/app.", 1);
-            else queue_update_check();
+            else queue_DSUPDATE_Check();
             draft_changed();
         } else rows_changed();
         dirty_all();

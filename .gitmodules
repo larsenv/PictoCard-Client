@@ -22,3 +22,6 @@
 [submodule "wiiu/libwiiuupdate"]
 	path = wiiu/libwiiuupdate
 	url = https://github.com/quatric/libwiiuupdate.git
+[submodule "nds/libdsupdate"]
+	path = nds/libdsupdate
+	url = https://github.com/quatric/libdsupdate.git

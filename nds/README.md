@@ -58,7 +58,7 @@ theme=light
 
 ## Updates
 
-When the Wi-Fi is up the app asks GitHub for the newest release (one secure connection to api.github.com, a few seconds) and, if it is newer than the running version, shows a notice with where to get it; tap to carry on. The answer is kept in `fat:/PictoCard/update.txt` so the DS only goes online for it once a day; without a card it asks every launch. No network or no answer just means no notice.
+The update prompt is [libdsupdate](https://github.com/quatric/libdsupdate), a submodule in `libdsupdate/` (`git submodule update --init`). When the Wi-Fi is up the app asks GitHub for the newest release (one secure connection to api.github.com, a few seconds) and, if it is newer than the running version, shows a notice with where to get it; tap to carry on. The answer is kept in `fat:/PictoCard/update.txt` so the DS only goes online for it once a day; without a card it asks every launch. No network or no answer just means no notice.
 
 ## Pictures
 

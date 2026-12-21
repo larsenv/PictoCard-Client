@@ -202,12 +202,14 @@ static int parse_name(const u8 *d, u32 *when)
 {
     if (memcmp(d + 8, "000", 3)) return 0;
     u32 v = 0;
-    for (int i = 0; i < 8; i++) {
+    int digits = 0;
+    for (int i = 0; i < 8 && d[i] != ' '; i++, digits++) { /* older messages have shorter names, space padded */
         int c = d[i];
         int h = c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
         if (h < 0) return 0;
         v = v << 4 | h;
     }
+    if (!digits) return 0;
     *when = v;
     return 1;
 }

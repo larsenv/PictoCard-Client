@@ -129,8 +129,7 @@ static void draw_line(int ax, int ay, int bx, int by, int *top, int *bottom)
     int dx = bx - ax, dy = by - ay;
     int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
     int gap = r / 2 > 1 ? r / 2 : 1;
-    if (steps == 0) stamp(ax, ay, r, c, &x0, &y0, &x1, &y1);
-    for (int i = 0; i <= steps; i += gap) stamp(ax + dx * i / steps, ay + dy * i / steps, r, c, &x0, &y0, &x1, &y1);
+    for (int i = 0; i < steps; i += gap) stamp(ax + dx * i / steps, ay + dy * i / steps, r, c, &x0, &y0, &x1, &y1);
     stamp(bx, by, r, c, &x0, &y0, &x1, &y1);
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;

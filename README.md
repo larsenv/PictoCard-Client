@@ -8,7 +8,7 @@ Homebrew apps for [PictoCard](https://pictocard.net): pick a photo, add a Mii, a
 | --- | --- | --- | --- |
 | Wii | [`wii/`](wii) | `PictoCard-Wii.zip` | Extract to the SD card or USB drive, open from the Homebrew Channel |
 | Wii U | [`wiiu/`](wiiu) | `PictoCard-WiiU.zip` | Extract to the SD card, open from the Wii U Menu (Aroma) |
-| Switch | [`switch/`](switch) | `PictoCard-Switch.zip` or `PictoCard.nro` | Extract to the SD card, open from the Homebrew Menu (hbmenu) |
+| Switch | [`switch/`](switch) | `PictoCard-Switch.zip` or `PictoCard.nro` | Extract to the SD card, open from the Homebrew Menu (hbmenu). Optional: install `PictoCard-forwarder.nsp` (contributed by [sleekstorm](https://github.com/sleekstorm)) for a HOME Menu icon that opens `/switch/PictoCard/PictoCard.nro` |
 | 3DS | [`3ds/`](3ds) | `PictoCard-3DS.zip` or `PictoCard.cia` | Extract to the SD card for the Homebrew Launcher, or install the CIA with FBI |
 | DS / DSi | [`nds/`](nds) | `PictoCard.nds` | Copy to a flashcart or DSi SD card and run it. DS mode joins open or WEP Wi-Fi only. Not yet tried on real hardware |
 

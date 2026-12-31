@@ -27,6 +27,14 @@ A USB mouse moves the pointer; left click selects, right click goes back, middle
 
 Photos can be JPEG (rotated using their EXIF orientation), PNG, WebP, GIF or BMP. They are resized on the Wii before uploading.
 
+## Printing
+
+Choose Print on the review screen (or "Print it" after sending) to put the card
+on a network printer, on the Wii and Wii U. Pick the printer (or add one by IP
+address), color or black and white, paper, copies and pages, then "Print now".
+A letter to a Wii prints its pages as well as the attached card. Pages are
+printed from the preview pictures, scaled to fit the paper.
+
 ## Settings
 
 `apps/PictoCard/settings.txt` remembers your name, email and light/dark mode. Add a `server=` line to use another PictoCard server, for example a local one while developing:

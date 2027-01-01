@@ -1,6 +1,6 @@
 #pragma once
 #ifndef APP_VERSION
-#define APP_VERSION "1.4.0"
+#define APP_VERSION "1.5.0"
 #endif
 #ifndef DEFAULT_SERVER
 #define DEFAULT_SERVER "https://pictocard.net"

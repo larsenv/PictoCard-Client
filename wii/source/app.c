@@ -8,6 +8,7 @@
 #include <ogc/lwp_watchdog.h>
 #include <wiiupdate.h>
 #include "app.h"
+#include "print.h"
 #include "api.h"
 #include "font.h"
 #include "gfx.h"
@@ -41,7 +42,7 @@ enum { SCR_CONNECT, SCR_COMPOSE, SCR_REVIEW, SCR_VERIFY, SCR_DONE };
 enum {
     F_METHOD = 1, F_REC_EMAIL, F_SENDER_NAME, F_SENDER_EMAIL, F_REC_WII, F_FRIEND, F_PICTURE, F_ATTACH,
     F_LETTERHEAD, F_MII, F_EXPRESSION, F_BACKGROUND, F_MESSAGE, F_CARD_TEXT, F_FONT, F_COLOR, F_REVIEW,
-    F_SEND, F_EDIT, F_CODE, F_VERIFY_SEND, F_VERIFY_BACK, F_ANOTHER, F_EXIT, F_RETRY, F_THEME, F_STYLE, F_OUTBOX
+    F_SEND, F_EDIT, F_CODE, F_VERIFY_SEND, F_VERIFY_BACK, F_ANOTHER, F_EXIT, F_RETRY, F_THEME, F_STYLE, F_OUTBOX, F_PRINT
 };
 enum { W_TABS, W_TEXT, W_AREA, W_SELECT, W_FILE, W_RADIO, W_BUTTON };
 
@@ -987,6 +988,20 @@ static void send_from_outbox(void)
     show_alert("Queued in this Wii's outbox. WiiConnect24 sends it with the next mail check.", 0);
 }
 
+/* the letter's pages (to a Wii) and the card, as the previews show them */
+static void print_card(void)
+{
+    image_t *sheets[9];
+    int n = 0, current = 0;
+    if (draft.method == 1)
+        for (int i = 0; i < preview_letters && i < 8; i++)
+            if (preview_letter[i]) sheets[n++] = preview_letter[i];
+    if (n) current = review_show_card ? n : review_page % n;
+    if (preview_card) sheets[n++] = preview_card;
+    if (!n) show_alert("There is no card to print yet.", 1);
+    else print_open(sheets, n, current, show_alert);
+}
+
 static void activate(int id)
 {
     widget_t *w = find(id);
@@ -1015,6 +1030,7 @@ static void activate(int id)
     case F_SEND: start_send(); break;
     case F_OUTBOX: send_from_outbox(); break;
     case F_EDIT: screen = SCR_COMPOSE; focus = F_REVIEW; break;
+    case F_PRINT: print_card(); break;
     case F_VERIFY_SEND:
         if (strlen(verify_code) != 6) show_alert("Enter the 6-digit code from the email.", 1);
         else if (api_waiting()) queue_action(F_VERIFY_SEND);
@@ -1425,7 +1441,8 @@ static void draw_review(void)
     } else {
         ui_button(x, by, w, 40, "Send it! ->", 1, focus == F_SEND, api.busy);
     }
-    ui_button(x, by + 50, w, 34, "Edit card", 0, focus == F_EDIT, 0);
+    ui_button(x, by + 50, (w - 8) / 2, 34, "Edit card", 0, focus == F_EDIT, 0);
+    ui_button(x + (w - 8) / 2 + 8, by + 50, (w - 8) / 2, 34, "Print", 0, focus == F_PRINT, 0);
     static const char *const hints[] = { "A", "Select", "B", "Edit", "<>", "Page", "1", "Letter / Attachment" };
     static const char *const ehints[] = { "A", "Select", "B", "Edit", "HOME", "Exit" };
     if (wii) ui_footer_hints(hints, 4);
@@ -1447,14 +1464,15 @@ static void review_update(input_t *in)
     int px = LX + stage_w + 16, pw = SW - 24 - px, by = LY + LH - 100;
     if (in->moved) {
         if (in->px >= px + 14 && in->px < px + pw - 14 && in->py >= by && in->py < by + 40) focus = F_SEND;
-        if (in->px >= px + 14 && in->px < px + pw - 14 && in->py >= by + 50 && in->py < by + 84) focus = F_EDIT;
+        if (in->px >= px + 14 && in->px < px + pw - 14 && in->py >= by + 50 && in->py < by + 84)
+            focus = in->px < px + pw / 2 ? F_EDIT : F_PRINT;
         if (outbox_available() && in->px >= px + 14 && in->px < px + pw - 14 && in->py >= by - 50 && in->py < by - 10)
             focus = F_OUTBOX;
     }
     if (in->down & (BTN_UP | BTN_DOWN)) {
-        static const int order[] = { F_OUTBOX, F_SEND, F_EDIT };
-        int i = focus == F_OUTBOX ? 0 : focus == F_SEND ? 1 : 2;
-        do i = (i + (in->down & BTN_UP ? 2 : 1)) % 3;
+        static const int order[] = { F_OUTBOX, F_SEND, F_EDIT, F_PRINT };
+        int i = focus == F_OUTBOX ? 0 : focus == F_SEND ? 1 : focus == F_EDIT ? 2 : 3;
+        do i = (i + (in->down & BTN_UP ? 3 : 1)) % 4;
         while (order[i] == F_OUTBOX && !outbox_available());
         focus = order[i];
     }
@@ -1633,9 +1651,10 @@ static void draw_done(void)
         : "We've also emailed you a copy for your records.";
     ui_wrapped(FONT_REGULAR, 14, x, y, w, T.text, detail, 3);
     y += 60;
-    int bw = (w - 12) / 2;
+    int bw = (w - 24) / 3;
     ui_button(x, y, bw, 40, "Send another card", 1, focus == F_ANOTHER, 0);
-    ui_button(x + bw + 12, y + 3, bw, 34, "Exit", 0, focus == F_EXIT, 0);
+    ui_button(x + bw + 12, y + 3, bw, 34, "Print it", 0, focus == F_PRINT, 0);
+    ui_button(x + 2 * (bw + 12), y + 3, bw, 34, "Exit", 0, focus == F_EXIT, 0);
     draw_confetti();
     static const char *const hints[] = { "A", "Select", "HOME", "Exit" };
     ui_footer_hints(hints, 2);
@@ -1648,9 +1667,13 @@ static void done_update(input_t *in)
         if (ev.code == KEY_LEFT || ev.code == KEY_RIGHT || ev.code == KEY_TAB) in->down |= BTN_RIGHT;
         else if (ev.code == KEY_ENTER || ev.code == KEY_KP_ENTER) in->down |= BTN_A;
     }
-    int w = SW > 700 ? 560 : 480, x = (SW - w) / 2, bw = (w - 12) / 2;
-    if (in->moved && in->py > LY + 40 && in->py < LY + 200) focus = in->px < x + bw + 6 ? F_ANOTHER : F_EXIT;
-    if (in->down & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN)) focus = focus == F_ANOTHER ? F_EXIT : F_ANOTHER;
+    int w = SW > 700 ? 560 : 480, x = (SW - w) / 2, bw = (w - 24) / 3;
+    static const int order[] = { F_ANOTHER, F_PRINT, F_EXIT };
+    if (in->moved && in->py > LY + 40 && in->py < LY + 200) focus = order[in->px < x + bw + 6 ? 0 : in->px < x + 2 * bw + 18 ? 1 : 2];
+    if (in->down & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN)) {
+        int i = focus == F_ANOTHER ? 0 : focus == F_PRINT ? 1 : 2;
+        focus = order[(i + (in->down & (BTN_LEFT | BTN_UP) ? 2 : 1)) % 3];
+    }
     if (in->down & BTN_A) activate(focus);
 }
 
@@ -1997,6 +2020,11 @@ void app_run(void)
                 while (input_key(&ev)) {}
                 in.down = in.held = 0;
             }
+        }
+        if (print_update()) {
+            key_event ev;
+            while (input_key(&ev)) {}
+            in.down = in.held = 0;
         }
         int modal_was = modal_id(), hover_was = hover_key(modal_was), screen_was = screen;
         if (api.finished) handle_finished();

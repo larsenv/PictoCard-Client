@@ -120,6 +120,10 @@ int osk_wii_edit(const char *label, char *buf, int buf_size, int max_chars, int 
     if (!gp_fifo) {
         gp_fifo = memalign(32, FIFO_SIZE);
         memset(gp_fifo, 0, FIFO_SIZE);
+        /* GX commands bypass the data cache. Zeros still cached here could be written back over
+         * them later, and the GP can then hang on a real Wii. Dolphin does not show it, since it
+         * does not emulate the cache by default. */
+        DCFlushRange(gp_fifo, FIFO_SIZE);
         GX_Init(gp_fifo, FIFO_SIZE);
     }
     setup_video(rmode);
